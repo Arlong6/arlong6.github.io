@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="處置雷達 StockTrack TW 產品簡介：台股處置股與注意股的即時通知。">
+<link rel="icon" type="image/png" href="../favicon.png?v=2">
+<link rel="canonical" href="https://arlong.is-a.dev/stocktrack/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="處置雷達 StockTrack TW — 產品簡介">
+<meta property="og:url" content="https://arlong.is-a.dev/stocktrack/">
+<title>處置雷達 StockTrack TW — 產品簡介</title>
+
+<!-- Fonts: JetBrains Mono for board chrome, Noto Sans TC for all Chinese copy -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================================
+   THEME TOKENS
+   Change these to re-skin the whole deck.
+   Taiwan market convention: red = alert/up, green = clear/down.
+   =========================================== */
+:root {
+    --stage-bg: #050608;
+    --slide-bg: #0b0d10;
+    --panel: #12161b;
+    --line: #1f262e;
+    --txt: #d9dee4;
+    --dim: #6b7682;
+    --red: #ff3b3b;
+    --green: #18c964;
+    --amber: #ffb020;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-cjk: 'Noto Sans TC', sans-serif;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --pad: 100px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE (viewport-base.css, full)
+   =========================================== */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-viewport { position: fixed; inset: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: var(--slide-bg, #fff); }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; display: block; visibility: hidden; opacity: 0; pointer-events: none; background: var(--slide-bg, #fff); }
+.slide.active, .slide.visible { visibility: visible; opacity: 1; pointer-events: auto; z-index: 1; }
+img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+.deck-controls { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 1000; }
+@media print {
+    html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+    .deck-viewport { position: static; overflow: visible; background: #fff; }
+    .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+    .slide { position: relative; display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 1920px; height: 1080px; break-after: page; page-break-after: always; }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .deck-controls { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+}
+
+/* ===========================================
+   BOARD SURFACE
+   Scanlines + faint red glow: the "exchange board at night" device.
+   =========================================== */
+.slide {
+    background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 4px),
+        radial-gradient(ellipse at 78% 35%, rgba(255,59,59,.10), transparent 55%),
+        var(--slide-bg);
+    color: var(--txt);
+    font-family: var(--font-cjk);
+}
+.mono { font-family: var(--font-mono); }
+
+/* Top status bar — real deck chrome only */
+.bar {
+    position: absolute; left: 0; right: 0; top: 0; height: 72px;
+    display: flex; align-items: center; gap: 48px; padding: 0 var(--pad);
+    border-bottom: 1px solid var(--line); font: 400 22px var(--font-mono); color: var(--dim);
+}
+.bar .live { color: var(--red); font-weight: 700; }
+.bar .live::before {
+    content: ''; display: inline-block; width: 14px; height: 14px; border-radius: 50%;
+    background: var(--red); margin-right: 12px; animation: blink 1s steps(2) infinite;
+}
+.bar .pg { margin-left: auto; }
+
+/* Section kicker in amber mono */
+.kicker { font: 700 26px var(--font-mono); letter-spacing: .2em; color: var(--amber); }
+h2 { font: 900 110px/1.15 var(--font-cjk); letter-spacing: 0; }
+h2 .r { color: var(--red); }
+h2 .g { color: var(--green); }
+.lead { font: 400 40px/1.6 var(--font-cjk); }
+.dim { color: var(--dim); }
+
+/* Standard content frame */
+.frame { position: absolute; left: var(--pad); right: var(--pad); top: 180px; bottom: 120px; }
+
+/* ===========================================
+   ENTRANCE ANIMATION
+   .rv children of the active slide rise in, staggered by --d.
+   =========================================== */
+.rv { opacity: 0; transform: translateY(28px); transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: var(--d, 0s); }
+.slide.active .rv { opacity: 1; transform: none; }
+
+/* ===========================================
+   SLIDE 1 — TITLE
+   =========================================== */
+.t-code { position: absolute; left: var(--pad); top: 210px; }
+.t-h1 { position: absolute; left: 92px; top: 260px; font: 900 230px/1 var(--font-cjk); letter-spacing: 0; }
+.t-h1 span { color: var(--red); }
+.slide.active .t-h1 { animation: glitch .6s .3s both; }
+.t-lead { position: absolute; left: var(--pad); top: 560px; width: 900px; }
+.t-lead em { font-style: normal; color: #fff; background: linear-gradient(transparent 62%, rgba(255,59,59,.45) 62%); }
+.chain { display: flex; align-items: center; gap: 28px; }
+.t-chain { position: absolute; left: var(--pad); top: 790px; }
+.st { padding: 16px 30px; border: 2px solid; font: 700 30px var(--font-cjk); border-radius: 4px; }
+.st.a { color: var(--amber); }
+.st.d { color: var(--red); background: rgba(255,59,59,.1); }
+.st.o { color: var(--green); }
+.arr { color: var(--dim); font: 400 32px var(--font-mono); }
+
+/* Notification card: status strip on top, not a side tab */
+.note { position: absolute; width: 620px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.6); font-family: var(--font-mono); }
+.note .strip { height: 8px; background: var(--red); }
+.note.ok .strip { background: var(--green); }
+.note .in { padding: 32px 40px 36px; }
+.note .h { display: flex; justify-content: space-between; font-size: 22px; color: var(--dim); }
+.note .t { font: 900 44px/1.3 var(--font-cjk); margin: 20px 0 12px; }
+.note .b { font: 400 28px/1.6 var(--font-cjk); color: var(--dim); }
+.note .tag { display: inline-block; margin-top: 20px; font-size: 22px; color: var(--red); border: 1px solid var(--red); padding: 6px 14px; }
+.note.ok .tag { color: var(--green); border-color: var(--green); }
+.n1 { right: 110px; top: 160px; }
+.n2 { right: 150px; top: 590px; opacity: .6; }
+.slide.active .n1 { animation: slidein .9s 1.2s var(--ease) both; }
+.slide.active .n2 { animation: slidein .9s 1.5s var(--ease) both; }
+
+/* Bottom ticker */
+.ticker { position: absolute; left: 0; right: 0; bottom: 0; height: 76px; border-top: 1px solid var(--line); overflow: hidden; display: flex; align-items: center; background: #07090b; }
+.ticker .row { display: flex; gap: 80px; white-space: nowrap; font: 400 24px var(--font-mono); color: var(--dim); animation: scroll 30s linear infinite; }
+.ticker b { color: var(--red); } .ticker i { color: var(--green); font-style: normal; } .ticker u { color: var(--amber); text-decoration: none; }
+
+/* ===========================================
+   SLIDE 2 — PROBLEM (statement)
+   =========================================== */
+.big-q { position: absolute; left: var(--pad); top: 300px; width: 1500px; }
+.big-q h2 { font-size: 120px; margin-top: 36px; }
+.big-q .lead { margin-top: 56px; width: 1200px; }
+
+/* ===========================================
+   SLIDE 3 — STATE CHAIN (how it works)
+   =========================================== */
+.flow { position: absolute; left: var(--pad); right: var(--pad); top: 470px; display: grid; grid-template-columns: 1fr 120px 1fr 120px 1fr; align-items: stretch; }
+.flow .cell { border: 1px solid var(--line); background: var(--panel); padding: 44px 44px 48px; }
+.flow .cell .s { font: 900 64px var(--font-cjk); }
+.flow .cell p { font: 400 30px/1.6 var(--font-cjk); color: var(--dim); margin-top: 20px; }
+.flow .cell.a .s { color: var(--amber); } .flow .cell.d .s { color: var(--red); } .flow .cell.o .s { color: var(--green); }
+.flow .cell.d { border-color: rgba(255,59,59,.5); }
+.flow .link { display: flex; align-items: center; justify-content: center; font: 400 40px var(--font-mono); color: var(--dim); }
+.flow-foot { position: absolute; left: var(--pad); bottom: 130px; font: 400 32px var(--font-cjk); color: var(--dim); }
+.flow-foot b { color: var(--txt); }
+
+/* ===========================================
+   SLIDE 4 — CHANNELS (two-column compare)
+   =========================================== */
+.duo { position: absolute; left: var(--pad); right: var(--pad); top: 440px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.duo .col { border-top: 4px solid var(--txt); padding-top: 36px; }
+.duo .col.app { border-top-color: var(--green); }
+.duo .nm { font: 900 72px var(--font-cjk); }
+.duo .k { font: 700 24px var(--font-mono); letter-spacing: .15em; color: var(--dim); margin-top: 32px; }
+.duo .v { font: 400 38px/1.5 var(--font-cjk); margin-top: 10px; }
+
+/* ===========================================
+   SLIDE 5 — DATA COVERAGE (list board)
+   =========================================== */
+.board { position: absolute; left: var(--pad); right: var(--pad); top: 380px; border-top: 1px solid var(--line); }
+.board .ln { display: grid; grid-template-columns: 120px 1fr 560px; align-items: baseline; padding: 24px 0; border-bottom: 1px solid var(--line); }
+.board .no { font: 700 28px var(--font-mono); color: var(--amber); }
+.board .nm { font: 700 46px var(--font-cjk); }
+.board .src { font: 400 26px var(--font-cjk); color: var(--dim); text-align: right; }
+
+/* ===========================================
+   SLIDE 6 — DAILY TIMELINE
+   =========================================== */
+.tl { position: absolute; left: var(--pad); right: var(--pad); top: 600px; height: 300px; }
+.tl .axis { position: absolute; left: 0; right: 0; top: 60px; height: 2px; background: var(--line); }
+.tl .axis::after { content: ''; position: absolute; left: 0; top: 0; height: 2px; width: 100%; background: linear-gradient(90deg, var(--amber), var(--red)); transform-origin: left; transform: scaleX(0); transition: transform 1.6s var(--ease) .3s; }
+.slide.active .tl .axis::after { transform: scaleX(1); }
+.tl .pt { position: absolute; top: 0; width: 280px; transform: translateX(-12px); }
+.tl .pt .tm { font: 700 30px var(--font-mono); color: var(--txt); }
+.tl .pt .dot { width: 24px; height: 24px; border-radius: 50%; background: var(--slide-bg); border: 4px solid var(--amber); margin: 16px 0 24px; }
+.tl .pt.hot .dot { border-color: var(--red); background: var(--red); box-shadow: 0 0 0 10px rgba(255,59,59,.18); }
+.tl .pt .ds { font: 400 28px/1.5 var(--font-cjk); color: var(--dim); }
+.tl .pt.hot .ds { color: var(--txt); }
+
+/* ===========================================
+   SLIDE 7 — STACK (spec table)
+   =========================================== */
+.spec { position: absolute; left: var(--pad); right: var(--pad); top: 380px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.spec > div { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 36px 40px; height: 220px; }
+.spec .k { font: 700 22px var(--font-mono); letter-spacing: .15em; color: var(--amber); }
+.spec .v { font: 800 44px var(--font-mono); margin-top: 18px; }
+.spec .d { font: 400 26px/1.5 var(--font-cjk); color: var(--dim); margin-top: 10px; }
+
+/* ===========================================
+   SLIDE 8 — PRICING + PRINCIPLE
+   =========================================== */
+.price { position: absolute; left: var(--pad); top: 320px; }
+.price .amt { font: 800 300px/1 var(--font-mono); color: var(--txt); letter-spacing: -.04em; }
+.price .amt small { font-size: 80px; color: var(--dim); letter-spacing: 0; }
+.price .per { font: 700 44px var(--font-cjk); margin-top: 24px; }
+.price .per span { color: var(--red); }
+.princ { position: absolute; right: var(--pad); top: 340px; width: 680px; border: 1px solid var(--line); background: var(--panel); }
+.princ .strip { height: 8px; background: var(--amber); }
+.princ .in { padding: 44px 48px; }
+.princ .v { font: 700 42px/1.5 var(--font-cjk); margin-top: 24px; }
+.princ .d { font: 400 28px/1.6 var(--font-cjk); color: var(--dim); margin-top: 20px; }
+
+/* ===========================================
+   SLIDE 9 — CLOSING
+   =========================================== */
+.end-h { position: absolute; left: 92px; top: 300px; font: 900 200px/1.05 var(--font-cjk); letter-spacing: 0; }
+.end-h span { color: var(--red); }
+.end-links { position: absolute; left: var(--pad); top: 840px; display: flex; gap: 64px; }
+.end-links div { font: 400 30px var(--font-mono); color: var(--txt); }
+.end-links div .k { display: block; font-size: 22px; letter-spacing: .15em; color: var(--dim); margin-bottom: 12px; }
+
+/* ===========================================
+   KEYFRAMES
+   =========================================== */
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes glitch { 0% { opacity: 0; transform: translateX(-12px); text-shadow: 6px 0 var(--red), -6px 0 #2af; } 40% { opacity: 1; text-shadow: -4px 0 var(--red), 4px 0 #2af; } 100% { transform: none; text-shadow: none; } }
+@keyframes slidein { from { opacity: 0; transform: translateX(80px); } }
+@keyframes scroll { to { transform: translateX(-50%); } }
+
+/* ===========================================
+   DECK CONTROLS (outside the stage) + PROGRESS
+   =========================================== */
+.progress { position: fixed; left: 0; top: 0; width: 100%; height: 3px; background: var(--red); z-index: 1000; transform-origin: left; transform: scaleX(0); transition: transform .4s var(--ease); }
+.deck-controls { font: 400 13px var(--font-mono); color: var(--dim); letter-spacing: .1em; }
+
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+    <!-- ========== 01 TITLE ========== -->
+    <section class="slide active" aria-label="封面">
+        <div class="bar"><span class="live">LIVE</span><span>TWSE</span><span>TPEx</span><span class="pg">STOCKTRACK TW</span></div>
+        <div class="kicker t-code rv" style="--d:.1s">&gt; DISPOSITION_RADAR</div>
+        <h1 class="t-h1">處置<span>雷達</span></h1>
+        <p class="lead t-lead rv" style="--d:.8s">官方一公告，<em>就推到你的 LINE 或手機</em>。<br>不用再每天自己翻證交所公告。</p>
+        <div class="chain t-chain rv" style="--d:1s"><div class="st a">注意股</div><div class="arr">──▶</div><div class="st d">處置中</div><div class="arr">──▶</div><div class="st o">出關</div></div>
+        <div class="note n1"><div class="strip"></div><div class="in"><div class="h"><span>處置雷達</span><span>17:15</span></div><div class="t">你持有的股票<br>今天被列入處置</div><div class="b">處置期間與撮合條件已整理好。</div><span class="tag">處置 · 第一次</span></div></div>
+        <div class="note ok n2"><div class="strip"></div><div class="in"><div class="h"><span>處置雷達</span><span>08:15</span></div><div class="t">觀察清單：明日出關</div><span class="tag">出關</span></div></div>
+        <div class="ticker"><div class="row">
+            <span><b>處置</b> 證交所公告 · 第一次處置</span><span><u>注意</u> 櫃買中心 · 列入注意股</span><span><i>出關</i> 處置期滿 · 恢復一般撮合</span><span><b>處置</b> 第二次處置</span>
+            <span><b>處置</b> 證交所公告 · 第一次處置</span><span><u>注意</u> 櫃買中心 · 列入注意股</span><span><i>出關</i> 處置期滿 · 恢復一般撮合</span><span><b>處置</b> 第二次處置</span>
+        </div></div>
+    </section>
+
+    <!-- ========== 02 PROBLEM ========== -->
+    <section class="slide" aria-label="問題">
+        <div class="bar"><span>問題</span><span class="pg">02</span></div>
+        <div class="big-q">
+            <div class="kicker rv" style="--d:.1s">&gt; WHY</div>
+            <h2 class="rv" style="--d:.25s">你手上那檔被處置了，<br><span class="r">你是隔天才知道的。</span></h2>
+            <p class="lead dim rv" style="--d:.5s">公告分散在證交所與櫃買中心兩個網站，出現時間不固定。<br>沒人會每天收盤後去翻一遍。</p>
+        </div>
+    </section>
+
+    <!-- ========== 03 HOW IT WORKS ========== -->
+    <section class="slide" aria-label="運作方式">
+        <div class="bar"><span>運作方式</span><span class="pg">03</span></div>
+        <div class="frame">
+            <div class="kicker rv" style="--d:.1s">&gt; STATE_CHANGE → PUSH</div>
+            <h2 class="rv" style="--d:.2s">狀態一變，<span class="r">就通知你</span>。</h2>
+        </div>
+        <div class="flow">
+            <div class="cell a rv" style="--d:.4s"><div class="s">注意</div><p>列入注意股，<br>先提醒你留意。</p></div>
+            <div class="link rv" style="--d:.5s">──▶</div>
+            <div class="cell d rv" style="--d:.6s"><div class="s">處置</div><p>處置期間、<br>撮合條件整理好給你。</p></div>
+            <div class="link rv" style="--d:.7s">──▶</div>
+            <div class="cell o rv" style="--d:.8s"><div class="s">出關</div><p>什麼時候恢復，<br>到期前通知。</p></div>
+        </div>
+        <p class="flow-foot rv" style="--d:1s">只推給<b>持有</b>或<b>觀察</b>那一檔的人，不是群發。</p>
+    </section>
+
+    <!-- ========== 04 CHANNELS ========== -->
+    <section class="slide" aria-label="推播管道">
+        <div class="bar"><span>推播管道</span><span class="pg">04</span></div>
+        <div class="frame">
+            <div class="kicker rv" style="--d:.1s">&gt; CHANNELS</div>
+            <h2 class="rv" style="--d:.2s">兩個入口，<span class="g">同一份雷達</span>。</h2>
+        </div>
+        <div class="duo">
+            <div class="col rv" style="--d:.4s">
+                <div class="nm">LINE</div>
+                <div class="k">適合</div><div class="v">不想多裝一個 App 的人</div>
+                <div class="k">另外</div><div class="v">可以直接在聊天室問個股</div>
+                <div class="k">限制</div><div class="v dim">LINE 推播有月額度上限</div>
+            </div>
+            <div class="col app rv" style="--d:.55s">
+                <div class="nm">iOS App</div>
+                <div class="k">適合</div><div class="v">想看完整個股面板的人</div>
+                <div class="k">另外</div><div class="v">五個分頁 + 個股面板</div>
+                <div class="k">限制</div><div class="v" style="color:var(--green)">App 推播無上限</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== 05 DATA COVERAGE ========== -->
+    <section class="slide" aria-label="資料範圍">
+        <div class="bar"><span>資料範圍</span><span class="pg">05</span></div>
+        <div class="frame">
+            <div class="kicker rv" style="--d:.1s">&gt; COVERAGE</div>
+            <h2 class="rv" style="--d:.2s">不只處置。</h2>
+        </div>
+        <div class="board">
+            <div class="ln rv" style="--d:.35s"><span class="no">01</span><span class="nm">處置股 · 注意股 · 出關日</span><span class="src">證交所 · 櫃買中心</span></div>
+            <div class="ln rv" style="--d:.45s"><span class="no">02</span><span class="nm">三大法人買賣超</span><span class="src">證交所 · 櫃買中心</span></div>
+            <div class="ln rv" style="--d:.55s"><span class="no">03</span><span class="nm">券商分點主力</span><span class="src">券商分點公開頁</span></div>
+            <div class="ln rv" style="--d:.65s"><span class="no">04</span><span class="nm">融資融券 · 借券賣出</span><span class="src">官方每日資料</span></div>
+            <div class="ln rv" style="--d:.75s"><span class="no">05</span><span class="nm">月營收 · 財報 · 重大訊息</span><span class="src">公開資訊觀測站</span></div>
+        </div>
+    </section>
+
+    <!-- ========== 06 DAILY TIMELINE ========== -->
+    <section class="slide" aria-label="每日節奏">
+        <div class="bar"><span>每日節奏</span><span class="pg">06</span></div>
+        <div class="frame">
+            <div class="kicker rv" style="--d:.1s">&gt; SCHEDULE · 台北時間</div>
+            <h2 class="rv" style="--d:.2s">一天跑到深夜，<br><span class="r">你不用盯</span>。</h2>
+        </div>
+        <div class="tl">
+            <div class="axis"></div>
+            <div class="pt hot rv" style="left:0%;--d:.5s"><div class="tm">08:15</div><div class="dot"></div><div class="ds">開盤前<br>處置狀態檢查</div></div>
+            <div class="pt rv" style="left:19%;--d:.65s"><div class="tm">15:05</div><div class="dot"></div><div class="ds">三大法人<br>買賣超</div></div>
+            <div class="pt hot rv" style="left:38%;--d:.8s"><div class="tm">17:15–20:45</div><div class="dot"></div><div class="ds">盤後處置<br>與注意公告</div></div>
+            <div class="pt rv" style="left:57%;--d:.95s"><div class="tm">19:30</div><div class="dot"></div><div class="ds">券商分點<br>主力</div></div>
+            <div class="pt hot rv" style="left:72%;--d:1.1s"><div class="tm">21:15</div><div class="dot"></div><div class="ds">處置<br>最後一輪</div></div>
+            <div class="pt rv" style="left:87%;--d:1.25s"><div class="tm">21:40</div><div class="dot"></div><div class="ds">融資融券<br>借券賣出</div></div>
+        </div>
+    </section>
+
+    <!-- ========== 07 STACK ========== -->
+    <section class="slide" aria-label="技術架構">
+        <div class="bar"><span>技術架構</span><span class="pg">07</span></div>
+        <div class="frame">
+            <div class="kicker rv" style="--d:.1s">&gt; STACK</div>
+            <h2 class="rv" style="--d:.2s">一個人維運得動的架構。</h2>
+        </div>
+        <div class="spec">
+            <div class="rv" style="--d:.35s"><div class="k">BACKEND</div><div class="v">Next.js</div><div class="d">Vercel · API、排程、LINE webhook</div></div>
+            <div class="rv" style="--d:.42s"><div class="k">DATABASE</div><div class="v">Neon</div><div class="d">Postgres + Drizzle</div></div>
+            <div class="rv" style="--d:.49s"><div class="k">CACHE</div><div class="v">Upstash</div><div class="d">去重、配額、快照</div></div>
+            <div class="rv" style="--d:.56s"><div class="k">APP</div><div class="v">Expo</div><div class="d">React Native · iOS 已上架</div></div>
+            <div class="rv" style="--d:.63s"><div class="k">PAYMENT</div><div class="v">ECPay</div><div class="d">訂閱 + 電子發票</div></div>
+            <div class="rv" style="--d:.7s"><div class="k">LLM</div><div class="v">Gemini</div><div class="d">LINE 內的個股問答</div></div>
+        </div>
+    </section>
+
+    <!-- ========== 08 PRICING ========== -->
+    <section class="slide" aria-label="方案">
+        <div class="bar"><span>方案</span><span class="pg">08</span></div>
+        <div class="frame"><div class="kicker rv" style="--d:.1s">&gt; PRICING</div></div>
+        <div class="price">
+            <div class="amt rv" style="--d:.2s"><small>NT$</small>99</div>
+            <div class="per rv" style="--d:.35s"><span>Pro</span> 每月訂閱</div>
+        </div>
+        <div class="princ rv" style="--d:.5s">
+            <div class="strip"></div>
+            <div class="in">
+                <div class="kicker">&gt; PRINCIPLE</div>
+                <div class="v">只彙整官方公開數據，<br>不做選股建議。</div>
+                <div class="d">我們告訴你發生了什麼，不告訴你該買什麼。</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== 09 CLOSING ========== -->
+    <section class="slide" aria-label="結尾">
+        <div class="bar"><span class="live">LIVE</span><span class="pg">09</span></div>
+        <div class="kicker rv" style="position:absolute;left:var(--pad);top:240px;--d:.1s">&gt; GET_STARTED</div>
+        <h2 class="end-h rv" style="--d:.2s">下次公告，<br><span>你會先知道</span>。</h2>
+        <div class="end-links rv" style="--d:.5s">
+            <div><span class="k">iOS APP</span>App Store · id6802329246</div>
+            <div><span class="k">WEB</span>stocktrack-tw.vercel.app</div>
+        </div>
+    </section>
+
+</main>
+</div>
+
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Stage scaling, keyboard / wheel / touch navigation, progress.
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = document.querySelectorAll('.slide');
+        this.stage = document.getElementById('deckStage');
+        this.progress = document.getElementById('progress');
+        this.current = 0;
+        this.wheelLock = false;
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupWheelNav();
+        this.setupTouchNav();
+        this.show(0);
+    }
+    setupStageScale() {
+        const scale = () => {
+            const f = Math.min(innerWidth / 1920, innerHeight / 1080);
+            this.stage.style.transform = `translate(${(innerWidth - 1920 * f) / 2}px, ${(innerHeight - 1080 * f) / 2}px) scale(${f})`;
+        };
+        scale();
+        addEventListener('resize', scale);
+    }
+    setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+            if (e.target.isContentEditable) return;
+            if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); this.show(this.current + 1); }
+            if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); this.show(this.current - 1); }
+            if (e.key === 'Home') this.show(0);
+            if (e.key === 'End') this.show(this.slides.length - 1);
+        });
+    }
+    setupWheelNav() {
+        addEventListener('wheel', (e) => {
+            if (this.wheelLock || Math.abs(e.deltaY) < 30) return;
+            this.wheelLock = true;
+            this.show(this.current + (e.deltaY > 0 ? 1 : -1));
+            setTimeout(() => (this.wheelLock = false), 700);
+        }, { passive: true });
+    }
+    setupTouchNav() {
+        let x0 = null;
+        addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+        addEventListener('touchend', (e) => {
+            if (x0 === null) return;
+            const dx = e.changedTouches[0].clientX - x0;
+            if (Math.abs(dx) > 50) this.show(this.current + (dx < 0 ? 1 : -1));
+            x0 = null;
+        });
+    }
+    show(i) {
+        this.current = Math.max(0, Math.min(i, this.slides.length - 1));
+        this.slides.forEach((s, k) => {
+            s.classList.toggle('active', k === this.current);
+            s.classList.toggle('visible', k === this.current);
+        });
+        this.progress.style.transform = `scaleX(${(this.current + 1) / this.slides.length})`;
+    }
+}
+const deck = new SlidePresentation();
+
+</script>
+</body>
+</html>

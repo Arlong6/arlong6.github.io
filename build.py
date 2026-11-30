@@ -4,7 +4,7 @@ APPS = [
  dict(id='nihongo-manabi', name='Nihongo Manabi', tag="A Japanese tutor that's awake at 3 a.m.", store='App Store', url='https://apps.apple.com/app/id6760352124', c='91,63,181', kind='phone'),
  dict(id='splity', name='Splity', tag='Split bills with friends, no spreadsheet.', store='App Store', url='https://apps.apple.com/app/id6760477233', c='12,183,204', kind='phone'),
  dict(id='mahjong', name='麻將戰績', tag='Score every mahjong game. Know who really wins.', store='App Store', url='https://apps.apple.com/tw/app/id6760577332', c='227,81,11', kind='phone'),
- dict(id='stocktrack', name='處置雷達', tag='Taiwan stock disposition alerts, within 30 minutes.', store='App Store', url='https://apps.apple.com/tw/app/id6802329246', c='224,74,95', kind='phone'),
+ dict(id='stocktrack', name='處置雷達', tag='Taiwan stock disposition alerts, within 30 minutes.', store='App Store', url='https://apps.apple.com/tw/app/id6802329246', c='224,74,95', kind='phone', deck='stocktrack/'),
  dict(id='ai-job-autofill', name='AI Job Autofill', tag='Greenhouse & Lever applications in one click.', store='Chrome', url='https://chromewebstore.google.com/detail/ai-job-autofill/pnmochkacndcpgacmhlhanahgofengaj', c='79,70,229', kind='wide'),
  dict(id='ai-tab-manager', name='AI Tab Manager', tag='Tabs grouped by topic, pages summarized.', store='Chrome', url='https://chromewebstore.google.com/detail/ai-tab-manager/diklcnalgjdinhloiacaooidbmfhojch', c='99,102,241', kind='wide'),
 ]
@@ -39,7 +39,7 @@ HEAD = '''<!doctype html>
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
   <main>
@@ -61,8 +61,13 @@ def row(a, extra=''):
         <img class="icon" src="icons/{a['id']}.png" alt="" width="56" height="56">
         <span class="text"><b>{a['name']}</b><span>{a['tag']}</span><small>{a['store']}</small></span>
         {extra}
-      </a></li>
+      </a>{deck_link(a)}</li>
 '''
+
+# Optional secondary link (e.g. product deck) under the row; kept outside the
+# row's <a> because anchors cannot nest.
+def deck_link(a):
+    return f'<a class="deck" href="{a["deck"]}">產品簡報 →</a>' if a.get('deck') else ''
 
 def page(v, css, hero, rows):
     return HEAD + hero + '    <ul class="apps">\n' + ''.join(rows) + '    </ul>\n' + FOOT
@@ -80,6 +85,9 @@ CSS_A = '''
 .shot.wide{width:112px;height:70px;border-radius:8px}
 .apps a:hover .shot{transform:translateY(-4px) rotate(-1.5deg) scale(1.04);box-shadow:0 0 0 1px rgba(0,0,0,.08),0 18px 30px -12px rgba(var(--c),.6)}
 .apps a .text{gap:2px}
+.apps a.deck{display:inline-block;margin:-4px 0 6px 72px;padding:2px 0;border-radius:0;font-size:13px;color:rgb(var(--c));text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color .2s var(--ease)}
+.apps a.deck:hover,.apps a.deck:focus-visible{background:none;text-decoration-color:currentColor}
+@media (min-width:640px){.apps a.deck{margin:-6px 0 8px 84px;padding:2px 0}}
 .apps a .text small{display:block;font-size:13px;color:rgb(var(--c));margin-top:6px}
 @media (min-width:640px){.shot{width:72px;height:156px}.shot.wide{width:136px;height:85px}}
 '''
