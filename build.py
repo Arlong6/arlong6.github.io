@@ -1,7 +1,7 @@
 # Generates preview/a.html (screenshots), b.html (floating icons), c.html (line illustrations)
 APPS = [
- dict(id='dayword', name='DayWord', tag='One English word a day, fully offline.', store='App Store', url='https://apps.apple.com/app/id6763968236', c='181,107,73', kind='phone'),
- dict(id='nihongo-manabi', name='Nihongo Manabi', tag="A Japanese tutor that's awake at 3 a.m.", store='App Store', url='https://apps.apple.com/app/id6760352124', c='91,63,181', kind='phone'),
+ dict(id='dayword', name='DayWord', tag='One English word a day, fully offline.', store='App Store', url='https://apps.apple.com/app/id6763968236', c='181,107,73', kind='phone', deck='dayword/'),
+ dict(id='nihongo-manabi', name='Nihongo Manabi', tag="A Japanese tutor that's awake at 3 a.m.", store='App Store', url='https://apps.apple.com/app/id6760352124', c='91,63,181', kind='phone', deck='nihongo-manabi/'),
  dict(id='splity', name='Splity', tag='Split bills with friends, no spreadsheet.', store='App Store', url='https://apps.apple.com/app/id6760477233', c='12,183,204', kind='phone'),
  dict(id='mahjong', name='麻將戰績', tag='Score every mahjong game. Know who really wins.', store='App Store', url='https://apps.apple.com/tw/app/id6760577332', c='227,81,11', kind='phone'),
  dict(id='stocktrack', name='處置雷達', tag='Taiwan stock disposition alerts, within 30 minutes.', store='App Store', url='https://apps.apple.com/tw/app/id6802329246', c='224,74,95', kind='phone', deck='stocktrack/'),

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="每天一個單字，讓英文悄悄追上你。全離線、零追蹤、無廣告的 iOS 英文單字 App。">
+<link rel="icon" type="image/png" href="../favicon.png?v=2">
+<link rel="canonical" href="https://arlong.is-a.dev/dayword/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DayWord 每日英文單字 — 產品簡介">
+<meta property="og:url" content="https://arlong.is-a.dev/dayword/">
+<meta property="og:description" content="每天一個單字，讓英文悄悄追上你。全離線、零追蹤、無廣告的 iOS 英文單字 App。">
+<meta property="og:image" content="https://arlong.is-a.dev/dayword/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>DayWord 每日英文單字 — 產品簡介</title>
+
+<!-- Fonts: Newsreader for English words (echoes the app's serif word cards),
+     Noto Serif TC for Chinese headlines, Noto Sans TC for body copy -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,800;1,6..72,400&family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================================
+   THEME TOKENS
+   Paper, ink and the DayWord terracotta (181,107,73).
+   =========================================== */
+:root {
+    --stage-bg: #e9e2d6;
+    --slide-bg: #f4efe6;
+    --paper: #fff8ee;
+    --ink: #2a2420;
+    --muted: #8a7f74;
+    --line: #e4dccf;
+    --clay: #b56b49;
+    --clay-soft: rgba(181, 107, 73, .12);
+    --night: #1f1b18;
+    --font-word: 'Newsreader', 'Noto Serif TC', serif;
+    --font-head: 'Noto Serif TC', serif;
+    --font-body: 'Noto Sans TC', sans-serif;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --pad: 140px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE (viewport-base.css, full)
+   =========================================== */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-viewport { position: fixed; inset: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: var(--slide-bg, #fff); }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; display: block; visibility: hidden; opacity: 0; pointer-events: none; background: var(--slide-bg, #fff); }
+.slide.active, .slide.visible { visibility: visible; opacity: 1; pointer-events: auto; z-index: 1; }
+img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+.deck-controls { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 1000; }
+@media print {
+    html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+    .deck-viewport { position: static; overflow: visible; background: #fff; }
+    .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+    .slide { position: relative; display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 1920px; height: 1080px; break-after: page; page-break-after: always; }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .deck-controls { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+}
+
+/* ===========================================
+   PAPER SURFACE
+   Warm paper with a faint ruled-notebook rhythm.
+   =========================================== */
+.slide {
+    background:
+        repeating-linear-gradient(0deg, rgba(42,36,32,.035) 0 1px, transparent 1px 72px),
+        radial-gradient(ellipse at 85% 10%, rgba(181,107,73,.10), transparent 55%),
+        var(--slide-bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+}
+.slide.dark { background: radial-gradient(ellipse at 20% 90%, rgba(181,107,73,.18), transparent 55%), var(--night); color: #efe7dc; }
+
+/* Deck chrome: brand mark top-left, section name top-right */
+.chrome { position: absolute; left: var(--pad); right: var(--pad); top: 64px; display: flex; justify-content: space-between; align-items: baseline; font: 500 22px var(--font-body); color: var(--muted); }
+.chrome .mark { font: italic 400 30px var(--font-word); color: var(--clay); }
+.dark .chrome { color: #8f857a; }
+
+.eyebrow { font: 700 26px var(--font-body); letter-spacing: .12em; color: var(--clay); }
+h2 { font: 900 96px/1.25 var(--font-head); letter-spacing: 0; }
+h2 em { font-style: normal; color: var(--clay); }
+.lead { font: 400 38px/1.7 var(--font-body); color: var(--muted); }
+.dark .lead { color: #b5aa9d; }
+
+/* Phone screenshot frame */
+.phone { position: absolute; border-radius: 56px; overflow: hidden; box-shadow: 0 0 0 10px #fffdf8, 0 0 0 11px var(--line), 0 50px 90px -30px rgba(80,50,30,.45); }
+.phone img { display: block; width: 100%; height: auto; max-height: none; }
+.dark .phone { box-shadow: 0 0 0 10px #2b2622, 0 0 0 11px #3a332d, 0 50px 90px -30px rgba(0,0,0,.7); }
+
+/* ===========================================
+   ENTRANCE ANIMATION
+   .rv children of the active slide rise in, staggered by --d.
+   =========================================== */
+.rv { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: var(--d, 0s); }
+.slide.active .rv { opacity: 1; transform: none; }
+.rv-phone { opacity: 0; transform: translateY(60px) rotate(2deg); transition: opacity 1s var(--ease), transform 1.2s var(--ease); transition-delay: var(--d, .3s); }
+.slide.active .rv-phone { opacity: 1; transform: rotate(var(--rot, 0deg)); }
+
+/* ===========================================
+   SLIDE 1 — TITLE
+   =========================================== */
+.t-word { position: absolute; left: var(--pad); top: 250px; font: 800 220px/1 var(--font-word); letter-spacing: -.02em; color: var(--ink); }
+.t-word span { color: var(--clay); }
+.t-ipa { position: absolute; left: calc(var(--pad) + 8px); top: 500px; font: italic 400 44px var(--font-word); color: var(--clay); }
+.t-lead { position: absolute; left: var(--pad); top: 610px; width: 980px; font: 700 64px/1.45 var(--font-head); }
+.t-sub { position: absolute; left: var(--pad); top: 830px; font: 400 32px var(--font-body); color: var(--muted); }
+.t-phone { right: 220px; top: 130px; width: 400px; --rot: 3deg; }
+
+/* ===========================================
+   SLIDE 2 — STATEMENT
+   =========================================== */
+.stmt { position: absolute; left: var(--pad); top: 300px; width: 1400px; }
+.stmt h2 { font-size: 112px; margin-top: 40px; }
+.stmt .lead { margin-top: 56px; }
+
+/* ===========================================
+   SLIDE 3 — ONE WORD, THREE SENTENCES (dark)
+   =========================================== */
+.w-copy { position: absolute; left: var(--pad); top: 190px; width: 1060px; }
+.w-copy h2 { margin-top: 24px; font-size: 84px; }
+.ex { margin-top: 44px; border-top: 1px solid #3a332d; }
+.ex li { list-style: none; display: grid; grid-template-columns: 56px 1fr; padding: 20px 0; border-bottom: 1px solid #3a332d; }
+.ex .n { font: italic 400 30px var(--font-word); color: var(--clay); padding-top: 4px; }
+.ex .en { font: 400 36px/1.35 var(--font-word); color: #efe7dc; }
+.ex .zh { font: 400 26px/1.5 var(--font-body); color: #9c9186; margin-top: 6px; }
+.w-phone { right: 230px; top: 120px; width: 390px; --rot: -2deg; }
+.w-stat { margin-top: 40px; font: 400 28px var(--font-body); color: #9c9186; }
+.w-stat b { font: 600 40px var(--font-word); color: #efe7dc; margin-right: 6px; }
+
+/* ===========================================
+   SLIDE 4 — FIVE TIERS
+   =========================================== */
+.tiers-head { position: absolute; left: var(--pad); top: 200px; }
+.tiers-head h2 { margin-top: 28px; }
+.tiers { position: absolute; left: var(--pad); right: var(--pad); top: 560px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 28px; }
+.tier { background: var(--paper); border: 1px solid var(--line); border-radius: 28px; padding: 44px 36px 48px; height: 300px; display: flex; flex-direction: column; justify-content: space-between; }
+.tier .k { font: 700 22px var(--font-body); letter-spacing: .1em; color: var(--muted); }
+.tier .v { font: 800 64px/1.05 var(--font-word); color: var(--ink); }
+.tier .v.zh { font: 900 56px/1.2 var(--font-head); }
+.tier.hl { background: var(--clay); border-color: var(--clay); }
+.tier.hl .k { color: rgba(255,248,238,.75); }
+.tier.hl .v { color: #fff8ee; }
+.tiers-foot { position: absolute; left: var(--pad); top: 920px; font: 400 32px var(--font-body); color: var(--muted); }
+
+/* ===========================================
+   SLIDE 5 — WIDGET
+   =========================================== */
+.wg-copy { position: absolute; left: var(--pad); top: 220px; width: 960px; }
+.wg-copy h2 { margin-top: 28px; }
+.facts { margin-top: 64px; }
+.facts div { display: grid; grid-template-columns: 220px 1fr; padding: 28px 0; border-top: 1px solid var(--line); font: 400 34px/1.5 var(--font-body); }
+.facts div:last-child { border-bottom: 1px solid var(--line); }
+.facts .k { font: 700 26px var(--font-body); color: var(--clay); letter-spacing: .06em; padding-top: 6px; }
+.wg-phone { right: 220px; top: 110px; width: 400px; --rot: 2deg; }
+
+/* ===========================================
+   SLIDE 6 — SRS LADDER
+   =========================================== */
+.srs-copy { position: absolute; left: var(--pad); top: 200px; width: 1100px; }
+.srs-copy h2 { margin-top: 28px; }
+.ladder { position: absolute; left: var(--pad); top: 560px; width: 1050px; height: 380px; }
+.step { position: absolute; bottom: 0; width: 105px; border-radius: 18px 18px 0 0; background: var(--clay-soft); border: 1px solid rgba(181,107,73,.28); border-bottom: none; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding-top: 18px; transform-origin: bottom; transform: scaleY(0); transition: transform .9s var(--ease); transition-delay: var(--d); }
+.slide.active .step { transform: scaleY(1); }
+.step b { font: 800 44px var(--font-word); color: var(--clay); }
+.step small { font: 500 20px var(--font-body); color: var(--muted); margin-top: 2px; }
+.step.top { background: var(--clay); border-color: var(--clay); }
+.step.top b, .step.top small { color: #fff8ee; }
+.ladder .base { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ink); }
+.srs-phone { right: 220px; top: 150px; width: 380px; --rot: -2deg; }
+
+/* ===========================================
+   SLIDE 7 — SOUND + LANGUAGES
+   =========================================== */
+.two { position: absolute; left: var(--pad); right: var(--pad); top: 200px; }
+.two h2 { margin-top: 28px; }
+.cols { position: absolute; left: var(--pad); right: var(--pad); top: 520px; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+.col { border-top: 3px solid var(--ink); padding-top: 40px; }
+.col .k { font: 700 26px var(--font-body); letter-spacing: .1em; color: var(--clay); }
+.col .big { font: 900 72px/1.3 var(--font-head); margin-top: 20px; }
+.col p { font: 400 32px/1.6 var(--font-body); color: var(--muted); margin-top: 20px; }
+
+/* ===========================================
+   SLIDE 8 — PRINCIPLES
+   =========================================== */
+.pr-head { position: absolute; left: var(--pad); top: 200px; }
+.pr-head h2 { margin-top: 28px; }
+.pr { position: absolute; left: var(--pad); right: var(--pad); top: 520px; display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 48px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.pr > div { padding: 56px 0 60px; }
+.pr .big { font: 900 76px var(--font-head); }
+.pr .big em { font-style: normal; color: var(--clay); }
+.pr p { font: 400 28px/1.6 var(--font-body); color: var(--muted); margin-top: 20px; }
+.pr-foot { position: absolute; left: var(--pad); top: 920px; font: 400 32px var(--font-body); color: var(--muted); }
+
+/* ===========================================
+   SLIDE 9 — CLOSING
+   =========================================== */
+.end { position: absolute; left: var(--pad); top: 270px; width: 900px; }
+.end h2 { font-size: 120px; line-height: 1.25; }
+.end .links { margin-top: 80px; display: flex; gap: 72px; }
+.end .links div { font: 400 30px var(--font-body); }
+.end .links .k { display: block; font: 700 22px var(--font-body); letter-spacing: .12em; color: var(--muted); margin-bottom: 12px; }
+.end-pair { position: absolute; right: 200px; top: 150px; width: 640px; height: 800px; }
+.end-pair .phone { width: 330px; }
+.end-pair .p1 { left: 0; top: 60px; --rot: -4deg; }
+.end-pair .p2 { right: 0; top: 0; --rot: 4deg; }
+
+/* ===========================================
+   DECK CONTROLS (outside the stage) + PROGRESS
+   =========================================== */
+.progress { position: fixed; left: 0; top: 0; width: 100%; height: 3px; background: var(--clay); z-index: 1000; transform-origin: left; transform: scaleX(0); transition: transform .4s var(--ease); }
+
+/* ===========================================
+   INLINE EDITING (hidden until hotzone hover or E)
+   =========================================== */
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle { position: fixed; top: 16px; left: 16px; z-index: 10001; opacity: 0; pointer-events: none; transition: opacity .3s ease; font: 700 12px var(--font-body); letter-spacing: .15em; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; cursor: pointer; }
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+.edit-toggle.active { color: var(--clay); border-color: var(--clay); }
+[contenteditable="true"] { outline: 1px dashed rgba(181,107,73,.55); outline-offset: 4px; }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+    <!-- ========== TITLE ========== -->
+    <section class="slide active" aria-label="封面">
+        <div class="chrome"><span class="mark">DayWord</span><span>每日英文單字</span></div>
+        <div class="t-word rv" style="--d:.1s">Day<span>Word</span></div>
+        <div class="t-ipa rv" style="--d:.3s">/ˈdeɪ wɜːrd/ · 每日一字</div>
+        <p class="t-lead rv" style="--d:.5s">每天一個單字，<br>讓英文悄悄追上你。</p>
+        <p class="t-sub rv" style="--d:.7s">iOS · 免費 · 全離線 · 無廣告</p>
+        <div class="phone t-phone rv-phone" style="--d:.4s"><img src="dayword-pitch-assets/01_today_light.png" alt="DayWord 今日單字畫面"></div>
+    </section>
+
+    <!-- ========== STATEMENT ========== -->
+    <section class="slide" aria-label="定位">
+        <div class="chrome"><span class="mark">DayWord</span><span>為什麼</span></div>
+        <div class="stmt">
+            <div class="eyebrow rv" style="--d:.1s">給零碎時間</div>
+            <h2 class="rv" style="--d:.25s">一天一個字，<br><em>就夠了。</em></h2>
+            <p class="lead rv" style="--d:.5s">不用登入、不用網路、不被廣告打斷。<br>打開手機的那幾秒，剛好學一個字。</p>
+        </div>
+    </section>
+
+    <!-- ========== ONE WORD, THREE SENTENCES ========== -->
+    <section class="slide dark" aria-label="單字與例句">
+        <div class="chrome"><span class="mark">DayWord</span><span>單字與例句</span></div>
+        <div class="w-copy">
+            <div class="eyebrow rv" style="--d:.1s">不只死背</div>
+            <h2 class="rv" style="--d:.2s">一個字，<em>三句</em>真實例句。</h2>
+            <ul class="ex">
+                <li class="rv" style="--d:.4s"><span class="n">1</span><div><div class="en">Please fill out this form before the interview.</div><div class="zh">請在面試前填寫這份表格。</div></div></li>
+                <li class="rv" style="--d:.5s"><span class="n">2</span><div><div class="en">It took me twenty minutes to fill out the visa form.</div><div class="zh">我花了二十分鐘才填完那份簽證表格。</div></div></li>
+                <li class="rv" style="--d:.6s"><span class="n">3</span><div><div class="en">Could you fill out this short customer survey?</div><div class="zh">你可以填一下這份簡短的顧客問卷嗎？</div></div></li>
+            </ul>
+            <p class="w-stat rv" style="--d:.8s"><b>2,800+</b>精選單字　<b>8,500+</b>真實例句</p>
+        </div>
+        <div class="phone w-phone rv-phone" style="--d:.35s"><img src="dayword-pitch-assets/04_today_dark.png" alt="DayWord 深色模式今日單字"></div>
+    </section>
+
+    <!-- ========== FIVE TIERS ========== -->
+    <section class="slide" aria-label="難度分級">
+        <div class="chrome"><span class="mark">DayWord</span><span>難度分級</span></div>
+        <div class="tiers-head">
+            <div class="eyebrow rv" style="--d:.1s">按你的目標選</div>
+            <h2 class="rv" style="--d:.2s">五個分級，<em>不浪費時間</em>。</h2>
+        </div>
+        <div class="tiers">
+            <div class="tier rv" style="--d:.35s"><span class="k">日常</span><span class="v zh">生活英文</span></div>
+            <div class="tier rv" style="--d:.45s"><span class="k">職場</span><span class="v zh">商業英文</span></div>
+            <div class="tier rv" style="--d:.55s"><span class="k">TOEIC</span><span class="v">600</span></div>
+            <div class="tier rv" style="--d:.65s"><span class="k">TOEIC</span><span class="v">800</span></div>
+            <div class="tier hl rv" style="--d:.75s"><span class="k">TOEIC</span><span class="v">990</span></div>
+        </div>
+        <p class="tiers-foot rv" style="--d:.9s">準備多益、補強商業英文，或只是想每天多懂一個字，都有對應的分級。</p>
+    </section>
+
+    <!-- ========== WIDGET ========== -->
+    <section class="slide" aria-label="Widget">
+        <div class="chrome"><span class="mark">DayWord</span><span>Widget 與通知</span></div>
+        <div class="wg-copy">
+            <div class="eyebrow rv" style="--d:.1s">不開 App 也能學</div>
+            <h2 class="rv" style="--d:.2s">放在桌面，<br><em>抬頭就看到</em>。</h2>
+            <div class="facts">
+                <div class="rv" style="--d:.4s"><span class="k">位置</span><span>桌面與鎖定畫面，共 5 種尺寸</span></div>
+                <div class="rv" style="--d:.5s"><span class="k">互動</span><span>點一下就換下一個字（iOS 17+）</span></div>
+                <div class="rv" style="--d:.6s"><span class="k">通知</span><span>每日提醒，長按直接存進收藏</span></div>
+            </div>
+        </div>
+        <div class="phone wg-phone rv-phone" style="--d:.35s"><img src="dayword-pitch-assets/05_widget_preview.png" alt="DayWord Widget 預覽"></div>
+    </section>
+
+    <!-- ========== SRS ========== -->
+    <section class="slide" aria-label="間隔重複">
+        <div class="chrome"><span class="mark">DayWord</span><span>收藏與複習</span></div>
+        <div class="srs-copy">
+            <div class="eyebrow rv" style="--d:.1s">間隔重複 SRS</div>
+            <h2 class="rv" style="--d:.2s">在快忘記之前，<br><em>再看一次</em>。</h2>
+        </div>
+        <div class="ladder">
+            <div class="step" style="left:0;height:70px;--d:.40s"><b>1</b></div>
+            <div class="step" style="left:135px;height:105px;--d:.47s"><b>3</b></div>
+            <div class="step" style="left:270px;height:140px;--d:.54s"><b>7</b></div>
+            <div class="step" style="left:405px;height:180px;--d:.61s"><b>14</b></div>
+            <div class="step" style="left:540px;height:220px;--d:.68s"><b>30</b></div>
+            <div class="step" style="left:675px;height:265px;--d:.75s"><b>60</b></div>
+            <div class="step" style="left:810px;height:315px;--d:.82s"><b>120</b></div>
+            <div class="step top" style="left:945px;height:370px;--d:.89s"><b>240</b><small>天</small></div>
+            <div class="base"></div>
+        </div>
+        <div class="phone srs-phone rv-phone" style="--d:.35s"><img src="dayword-pitch-assets/saved_phone.png" alt="DayWord 收藏清單"></div>
+    </section>
+
+    <!-- ========== SOUND + LANGUAGES ========== -->
+    <section class="slide" aria-label="發音與語言">
+        <div class="chrome"><span class="mark">DayWord</span><span>發音與語言</span></div>
+        <div class="two">
+            <div class="eyebrow rv" style="--d:.1s">聽得到，也看得懂</div>
+            <h2 class="rv" style="--d:.2s">離線發音，<em>四語介面</em>。</h2>
+        </div>
+        <div class="cols">
+            <div class="col rv" style="--d:.4s">
+                <div class="k">發音</div>
+                <div class="big">美式・英式・印式</div>
+                <p>一鍵切換口音，完全離線，練聽力不靠 Wi-Fi。</p>
+            </div>
+            <div class="col rv" style="--d:.55s">
+                <div class="k">介面與釋義</div>
+                <div class="big">繁中・簡中・英・日</div>
+                <p>釋義與例句翻譯都在地化，切換語言只要一個開關。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== PRINCIPLES ========== -->
+    <section class="slide" aria-label="原則">
+        <div class="chrome"><span class="mark">DayWord</span><span>原則</span></div>
+        <div class="pr-head">
+            <div class="eyebrow rv" style="--d:.1s">我們不做的事</div>
+            <h2 class="rv" style="--d:.2s">學一個字，<em>不該付出更多</em>。</h2>
+        </div>
+        <div class="pr">
+            <div class="rv" style="--d:.35s"><div class="big"><em>全</em>離線</div><p>飛航模式也能用。</p></div>
+            <div class="rv" style="--d:.45s"><div class="big"><em>零</em>追蹤</div><p>不收集任何資料。</p></div>
+            <div class="rv" style="--d:.55s"><div class="big"><em>無</em>廣告</div><p>不需帳號登入。</p></div>
+            <div class="rv" style="--d:.65s"><div class="big"><em>免</em>費</div><p>不含任何付費項目。</p></div>
+        </div>
+    </section>
+
+    <!-- ========== CLOSING ========== -->
+    <section class="slide" aria-label="結尾">
+        <div class="chrome"><span class="mark">DayWord</span><span>App Store</span></div>
+        <div class="end">
+            <h2 class="rv" style="--d:.1s">讓每日一字，<br><em>成為習慣</em>。</h2>
+            <div class="links rv" style="--d:.4s">
+                <div><span class="k">下載</span>App Store · id6763968236</div>
+                <div><span class="k">支援</span>iOS · Widget 需 iOS 17+</div>
+            </div>
+        </div>
+        <div class="end-pair">
+            <div class="phone p1 rv-phone" style="--d:.3s"><img src="dayword-pitch-assets/01_today_light.png" alt="淺色模式"></div>
+            <div class="phone p2 rv-phone" style="--d:.45s"><img src="dayword-pitch-assets/04_today_dark.png" alt="深色模式"></div>
+        </div>
+    </section>
+
+</main>
+</div>
+
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Stage scaling, keyboard / wheel / touch navigation, progress.
+   Exposes a global `deck` with show(i) for scripted capture.
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = document.querySelectorAll('.slide');
+        this.stage = document.getElementById('deckStage');
+        this.progress = document.getElementById('progress');
+        this.current = 0;
+        this.wheelLock = false;
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupWheelNav();
+        this.setupTouchNav();
+        this.show(0);
+    }
+    setupStageScale() {
+        const scale = () => {
+            const f = Math.min(innerWidth / 1920, innerHeight / 1080);
+            this.stage.style.transform = `translate(${(innerWidth - 1920 * f) / 2}px, ${(innerHeight - 1080 * f) / 2}px) scale(${f})`;
+        };
+        scale();
+        addEventListener('resize', scale);
+    }
+    setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+            if (e.target.isContentEditable) return;
+            if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); this.show(this.current + 1); }
+            if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); this.show(this.current - 1); }
+            if (e.key === 'Home') this.show(0);
+            if (e.key === 'End') this.show(this.slides.length - 1);
+        });
+    }
+    setupWheelNav() {
+        addEventListener('wheel', (e) => {
+            if (this.wheelLock || Math.abs(e.deltaY) < 30) return;
+            this.wheelLock = true;
+            this.show(this.current + (e.deltaY > 0 ? 1 : -1));
+            setTimeout(() => (this.wheelLock = false), 700);
+        }, { passive: true });
+    }
+    setupTouchNav() {
+        let x0 = null;
+        addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+        addEventListener('touchend', (e) => {
+            if (x0 === null) return;
+            const dx = e.changedTouches[0].clientX - x0;
+            if (Math.abs(dx) > 50) this.show(this.current + (dx < 0 ? 1 : -1));
+            x0 = null;
+        });
+    }
+    show(i) {
+        this.current = Math.max(0, Math.min(i, this.slides.length - 1));
+        this.slides.forEach((s, k) => {
+            s.classList.toggle('active', k === this.current);
+            s.classList.toggle('visible', k === this.current);
+        });
+        this.progress.style.transform = `scaleX(${(this.current + 1) / this.slides.length})`;
+    }
+}
+const deck = new SlidePresentation();
+
+</script>
+</body>
+</html>

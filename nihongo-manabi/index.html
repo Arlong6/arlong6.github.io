@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A Japanese tutor that&#x27;s awake at 3 a.m. AI 老師陪你學日文，從 N5 一路到 N1。">
+<link rel="icon" type="image/png" href="../favicon.png?v=2">
+<link rel="canonical" href="https://arlong.is-a.dev/nihongo-manabi/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Nihongo Manabi — 產品簡介">
+<meta property="og:url" content="https://arlong.is-a.dev/nihongo-manabi/">
+<meta property="og:description" content="A Japanese tutor that&#x27;s awake at 3 a.m. AI 老師陪你學日文，從 N5 一路到 N1。">
+<meta property="og:image" content="https://arlong.is-a.dev/nihongo-manabi/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>Nihongo Manabi — 產品簡介</title>
+
+<!-- Fonts: Noto Serif TC for Chinese headlines, Noto Sans TC for body,
+     Noto Serif JP for Japanese display words (vertical set). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+JP:wght@500;900&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================================
+   THEME TOKENS
+   Washi paper + one ink colour (brand purple, a nod to 江戸紫),
+   with a single vermilion hanko accent. Night slides flip to deep ink.
+   =========================================== */
+:root {
+    --stage-bg: #e9e3d6;
+    --slide-bg: #f4efe6;
+    --paper: #f4efe6;
+    --paper-2: #ebe4d6;
+    --ink: #221a36;
+    --ink-soft: #5e566b;
+    --purple: #5b3fb5;
+    --purple-deep: #2a1f55;
+    --night: #1b1533;
+    --night-txt: #ece6f7;
+    --night-dim: #9d94b8;
+    --shu: #c8432b;            /* vermilion, hanko only */
+    --rule: rgba(91, 63, 181, .16);
+    --grid: rgba(91, 63, 181, .07);
+    --serif: 'Noto Serif TC', serif;
+    --sans: 'Noto Sans TC', sans-serif;
+    --jp: 'Noto Serif JP', serif;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --pad: 140px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE (viewport-base.css, full)
+   =========================================== */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-viewport { position: fixed; inset: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: var(--slide-bg, #fff); }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; display: block; visibility: hidden; opacity: 0; pointer-events: none; background: var(--slide-bg, #fff); }
+.slide.active, .slide.visible { visibility: visible; opacity: 1; pointer-events: auto; z-index: 1; }
+img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+.deck-controls { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 1000; }
+@media print {
+    html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+    .deck-viewport { position: static; overflow: visible; background: #fff; }
+    .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+    .slide { position: relative; display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 1920px; height: 1080px; break-after: page; page-break-after: always; }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .deck-controls { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+}
+
+/* ===========================================
+   PAPER SURFACE
+   Faint 原稿用紙 (manuscript-paper) grid: the deck's signature device.
+   =========================================== */
+.slide {
+    background:
+        linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 72px 72px,
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 72px 72px,
+        var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+}
+.slide.night { background: var(--night); color: var(--night-txt); }
+
+/* Running header: brand left, section right (real deck chrome only) */
+.run {
+    position: absolute; left: var(--pad); right: var(--pad); top: 64px;
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding-bottom: 18px; border-bottom: 1px solid var(--rule);
+    font: 500 22px var(--sans); color: var(--ink-soft); letter-spacing: .08em;
+}
+.night .run { color: var(--night-dim); border-bottom-color: rgba(236, 230, 247, .14); }
+.run b { font-weight: 700; color: var(--purple); letter-spacing: .02em; }
+.night .run b { color: var(--night-txt); }
+
+.label { font: 700 24px var(--sans); letter-spacing: .16em; color: var(--purple); }
+.night .label { color: var(--night-dim); }
+h2 { font: 900 96px/1.25 var(--serif); letter-spacing: .01em; }
+h2 em { font-style: normal; color: var(--purple); }
+.night h2 em { color: #b9a6ff; }
+.body { font: 400 34px/1.75 var(--sans); color: var(--ink-soft); }
+.night .body { color: var(--night-dim); }
+
+/* Vertical Japanese word: the recurring visual anchor */
+.tate {
+    position: absolute; writing-mode: vertical-rl; text-orientation: upright;
+    font-family: var(--jp); font-weight: 900; color: var(--purple); line-height: 1;
+}
+
+/* Hanko stamp */
+.hanko {
+    position: absolute; display: grid; place-items: center;
+    border: 5px solid var(--shu); color: var(--shu); border-radius: 10px;
+    font: 900 64px/1 var(--jp); transform: rotate(-6deg); opacity: .88;
+}
+
+/* Phone frame for real screenshots */
+.phone {
+    position: absolute; background: #0e1220; padding: 14px; border-radius: 56px;
+    box-shadow: 0 0 0 2px rgba(34, 26, 54, .12), 0 40px 80px -30px rgba(42, 31, 85, .55);
+}
+.phone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 44px; max-width: none; max-height: none; }
+
+/* ===========================================
+   ENTRANCE ANIMATION
+   .rv children of the active slide rise in, staggered by --d.
+   =========================================== */
+.rv { opacity: 0; transform: translateY(26px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: var(--d, 0s); }
+.slide.active .rv { opacity: 1; transform: none; }
+.ink { clip-path: inset(0 0 100% 0); transition: clip-path 1.2s var(--ease); transition-delay: var(--d, 0s); }
+.slide.active .ink { clip-path: inset(0 0 0 0); }
+.stamp { opacity: 0; transform: rotate(-6deg) scale(1.6); transition: opacity .35s ease, transform .6s var(--ease); transition-delay: var(--d, 0s); }
+.slide.active .stamp { opacity: .88; transform: rotate(-6deg) scale(1); }
+
+/* ===========================================
+   SLIDE 1 — TITLE
+   =========================================== */
+.s1-tate { left: 150px; top: 150px; font-size: 300px; letter-spacing: .02em; }
+.s1-copy { position: absolute; left: 520px; top: 300px; width: 760px; }
+.s1-copy .en { font: 500 30px var(--sans); color: var(--ink-soft); letter-spacing: .04em; }
+.s1-copy h1 { font: 900 124px/1.1 var(--serif); margin-top: 28px; letter-spacing: .01em; }
+.s1-copy .sub { font: 400 38px/1.6 var(--sans); color: var(--ink-soft); margin-top: 40px; }
+.s1-copy .sub b { color: var(--purple); font-weight: 700; }
+.s1-tags { position: absolute; left: 520px; top: 830px; display: flex; gap: 20px; }
+.tag { font: 500 26px var(--sans); padding: 10px 24px; border: 1.5px solid var(--rule); border-radius: 999px; color: var(--ink-soft); background: rgba(255,255,255,.4); }
+.s1-phone { right: 180px; top: 120px; width: 400px; height: 840px; }
+.s1-hanko { left: 190px; top: 830px; width: 128px; height: 128px; }
+
+/* ===========================================
+   SLIDE 2 — PROBLEM (night)
+   =========================================== */
+.s2 { position: absolute; left: var(--pad); top: 300px; width: 1300px; }
+.s2 h2 { font-size: 120px; margin-top: 40px; }
+.s2 .body { margin-top: 56px; }
+.s2-tate { right: 200px; top: 190px; font-size: 168px; color: rgba(185, 166, 255, .22); letter-spacing: .08em; }
+
+/* ===========================================
+   SLIDE 3 — AI TUTOR (scenario column)
+   =========================================== */
+.split { position: absolute; left: var(--pad); top: 250px; width: 900px; }
+.split h2 { margin-top: 32px; }
+.split .body { margin-top: 44px; }
+.scenes { position: absolute; right: 170px; top: 230px; display: flex; flex-direction: row-reverse; gap: 46px; }
+.scene { writing-mode: vertical-rl; text-orientation: upright; padding: 36px 22px; border: 1.5px solid var(--rule); background: rgba(255,255,255,.45); border-radius: 6px; }
+.scene .jp { font: 900 76px/1 var(--jp); color: var(--purple); letter-spacing: .1em; }
+.scene .zh { font: 500 28px/1 var(--sans); color: var(--ink-soft); margin-right: 18px; letter-spacing: .2em; }
+
+/* ===========================================
+   SLIDES 4/5/8 — FEATURE + SCREENSHOT
+   =========================================== */
+.feat { position: absolute; left: var(--pad); top: 250px; width: 980px; }
+.feat h2 { margin-top: 32px; }
+.feat .body { margin-top: 44px; }
+.feat-phone { right: 230px; top: 140px; width: 380px; height: 820px; }
+.levels { display: flex; gap: 16px; margin-top: 56px; }
+.lv { font: 900 44px var(--jp); width: 132px; height: 132px; display: grid; place-items: center; border: 2px solid var(--purple); color: var(--purple); border-radius: 8px; }
+.lv.pro { border-style: dashed; color: var(--ink-soft); border-color: var(--ink-soft); position: relative; }
+.lv.pro::after { content: 'Pro'; position: absolute; bottom: -38px; font: 700 20px var(--sans); letter-spacing: .1em; }
+.srs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 56px; }
+.srs div { border-top: 3px solid var(--purple); padding-top: 18px; }
+.srs .a { font: 700 32px var(--sans); color: var(--ink); }
+.srs .b { font: 400 26px var(--sans); color: var(--ink-soft); margin-top: 8px; }
+
+/* ===========================================
+   SLIDE 6 — CAMERA + PRONUNCIATION (two columns)
+   =========================================== */
+.two { position: absolute; left: var(--pad); right: var(--pad); top: 500px; display: grid; grid-template-columns: 1fr 1fr; gap: 100px; }
+.two .col { border-top: 2px solid var(--ink); padding-top: 40px; }
+.two h3 { font: 900 60px var(--serif); }
+.two .body { margin-top: 22px; font-size: 30px; }
+.flow { display: flex; align-items: center; gap: 18px; margin-top: 40px; font: 700 28px var(--sans); color: var(--purple); }
+.flow span:not(.arr) { padding: 10px 20px; background: rgba(91, 63, 181, .08); border-radius: 6px; }
+.flow .arr { color: var(--ink-soft); font-weight: 400; }
+.grades { display: flex; gap: 14px; margin-top: 40px; }
+.grades span { width: 84px; height: 84px; display: grid; place-items: center; font: 900 46px var(--serif); border: 2px solid var(--ink); border-radius: 50%; }
+.grades span:first-child { background: var(--purple); border-color: var(--purple); color: #fff; }
+
+/* ===========================================
+   SLIDE 7 — REELS (night)
+   =========================================== */
+.reel-head { position: absolute; left: var(--pad); top: 240px; width: 1000px; }
+.reel-head h2 { margin-top: 32px; }
+.big80 { position: absolute; right: 200px; top: 170px; font: 900 360px/1 var(--serif); color: #b9a6ff; letter-spacing: -.02em; }
+.big80 small { font-size: 120px; }
+.big80-cap { position: absolute; right: 210px; top: 560px; font: 500 32px var(--sans); color: var(--night-dim); }
+.reel-cats { position: absolute; left: var(--pad); right: var(--pad); top: 730px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.reel-cats div { border: 1px solid rgba(236, 230, 247, .18); border-radius: 8px; padding: 30px 32px; font: 700 34px var(--sans); }
+.reel-cats div small { display: block; font: 400 24px var(--sans); color: var(--night-dim); margin-top: 10px; }
+
+/* Streak badges */
+.badges { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 52px; width: 900px; }
+.badges span { min-width: 92px; height: 92px; padding: 0 14px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--purple); font: 900 36px var(--serif); color: var(--purple); }
+.badges span.hot { background: var(--purple); color: #fff; }
+.badges-cap { font: 400 26px var(--sans); color: var(--ink-soft); margin-top: 22px; }
+
+/* ===========================================
+   SLIDE 9 — PLAN
+   =========================================== */
+.plan { position: absolute; left: var(--pad); right: var(--pad); top: 250px; display: grid; grid-template-columns: 1fr 1fr; gap: 100px; align-items: center; height: 700px; }
+.plan h2 { margin-top: 32px; }
+.plan .body { margin-top: 44px; }
+.card { border: 1.5px solid var(--rule); background: rgba(255, 255, 255, .5); padding: 52px 56px; border-radius: 8px; }
+.card.pro { border: 2px solid var(--purple); background: #fff; position: relative; }
+.card h3 { font: 900 52px var(--serif); }
+.card .price { font: 900 88px/1 var(--serif); color: var(--purple); margin-top: 26px; }
+.card .price small { font: 500 30px var(--sans); color: var(--ink-soft); margin-left: 10px; }
+.card .alt { font: 400 28px var(--sans); color: var(--ink-soft); margin-top: 14px; }
+.card ul { list-style: none; margin-top: 34px; }
+.card li { font: 400 32px/1.5 var(--sans); padding: 12px 0; border-top: 1px solid var(--rule); }
+.card.pro .hanko { right: 44px; top: -44px; width: 104px; height: 104px; font-size: 40px; background: var(--paper); }
+
+/* ===========================================
+   SLIDE 10 — CLOSING (night)
+   =========================================== */
+.end { position: absolute; left: var(--pad); top: 300px; }
+.end h2 { font-size: 128px; line-height: 1.2; }
+.end-links { position: absolute; left: var(--pad); top: 780px; display: flex; gap: 80px; }
+.end-links div { font: 500 32px var(--sans); color: var(--night-txt); }
+.end-links .k { display: block; font: 700 22px var(--sans); letter-spacing: .3em; color: var(--night-dim); margin-bottom: 14px; }
+.end-moon { position: absolute; right: 260px; top: 220px; width: 300px; height: 300px; border-radius: 50%; box-shadow: inset -46px 18px 0 0 #ece6f7; transform: rotate(-20deg); }
+.end-tate { right: 300px; top: 560px; font-size: 64px; color: rgba(236, 230, 247, .5); letter-spacing: .25em; }
+
+/* ===========================================
+   DECK CHROME + INLINE EDITING
+   =========================================== */
+.progress { position: fixed; left: 0; top: 0; width: 100%; height: 3px; background: var(--purple); z-index: 1000; transform-origin: left; transform: scaleX(0); transition: transform .4s var(--ease); }
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle { position: fixed; top: 16px; left: 16px; z-index: 10001; opacity: 0; pointer-events: none; transition: opacity .3s ease; font: 700 12px var(--sans); letter-spacing: .15em; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); padding: 10px 14px; cursor: pointer; }
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+.edit-toggle.active { color: var(--purple); border-color: var(--purple); }
+[contenteditable="true"] { outline: 1px dashed rgba(91, 63, 181, .5); outline-offset: 4px; }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+    <!-- ========== TITLE ========== -->
+    <section class="slide active" aria-label="封面">
+        <div class="tate s1-tate ink" style="--d:.1s">学ぶ</div>
+        <div class="s1-copy">
+            <p class="en rv" style="--d:.3s">A Japanese tutor that's awake at 3 a.m.</p>
+            <h1 class="rv" style="--d:.45s">Nihongo<br>Manabi</h1>
+            <p class="sub rv" style="--d:.6s"><b>AI 老師</b>陪你學日文，<br>從 N5 一路到 N1。</p>
+        </div>
+        <div class="s1-tags rv" style="--d:.8s"><span class="tag">AI 對話</span><span class="tag">JLPT 模考</span><span class="tag">SRS 單字</span></div>
+        <div class="phone s1-phone rv" style="--d:.5s"><img src="nihongo-manabi-pitch-assets/01_home.jpg" alt="Nihongo Manabi 首頁"></div>
+        <div class="hanko s1-hanko stamp" style="--d:1.2s">学</div>
+    </section>
+
+    <!-- ========== PROBLEM ========== -->
+    <section class="slide night" aria-label="問題">
+        <div class="run"><b>Nihongo Manabi</b><span>為什麼</span></div>
+        <div class="tate s2-tate ink" style="--d:.2s">話せない</div>
+        <div class="s2">
+            <p class="label rv" style="--d:.1s">為什麼</p>
+            <h2 class="rv" style="--d:.25s">想學日文，<br><em>但開不了口？</em></h2>
+            <p class="body rv" style="--d:.5s">不用找日本朋友、不用排語言交換、<br>不用怕說錯被笑。</p>
+        </div>
+    </section>
+
+    <!-- ========== AI TUTOR ========== -->
+    <section class="slide" aria-label="AI 老師">
+        <div class="run"><b>Nihongo Manabi</b><span>AI 老師</span></div>
+        <div class="split">
+            <p class="label rv" style="--d:.1s">AI 老師</p>
+            <h2 class="rv" style="--d:.2s">24 小時待命的<br><em>對話練習對象</em>。</h2>
+            <p class="body rv" style="--d:.4s">任何情境都能跟 AI 練對話。<br>講錯立刻糾正，並用中文解釋為什麼錯。</p>
+        </div>
+        <div class="scenes">
+            <div class="scene rv" style="--d:.45s"><span class="jp">注文</span><span class="zh">餐廳點餐</span></div>
+            <div class="scene rv" style="--d:.55s"><span class="jp">空港</span><span class="zh">機場買票</span></div>
+            <div class="scene rv" style="--d:.65s"><span class="jp">敬語</span><span class="zh">職場敬語</span></div>
+            <div class="scene rv" style="--d:.75s"><span class="jp">紹介</span><span class="zh">自我介紹</span></div>
+        </div>
+    </section>
+
+    <!-- ========== JLPT ========== -->
+    <section class="slide" aria-label="JLPT 模擬考">
+        <div class="run"><b>Nihongo Manabi</b><span>JLPT 模擬考</span></div>
+        <div class="feat">
+            <p class="label rv" style="--d:.1s">JLPT 模擬考</p>
+            <h2 class="rv" style="--d:.2s">五個級數，<br><em>答錯有人解釋</em>。</h2>
+            <p class="body rv" style="--d:.4s">N5 到 N1 模擬考。答錯時，<br>AI 用你的母語解釋文法重點。</p>
+            <div class="levels rv" style="--d:.55s"><span class="lv">N5</span><span class="lv">N4</span><span class="lv">N3</span><span class="lv pro">N2</span><span class="lv pro">N1</span></div>
+        </div>
+        <div class="phone feat-phone rv" style="--d:.4s"><img src="nihongo-manabi-pitch-assets/04_dark_jlpt.jpg" alt="JLPT 模擬考畫面"></div>
+    </section>
+
+    <!-- ========== SRS ========== -->
+    <section class="slide" aria-label="單字複習">
+        <div class="run"><b>Nihongo Manabi</b><span>單字複習</span></div>
+        <div class="feat">
+            <p class="label rv" style="--d:.1s">SRS 智慧複習</p>
+            <h2 class="rv" style="--d:.2s">記住的少複習，<br><em>忘記的多複習</em>。</h2>
+            <p class="body rv" style="--d:.4s">N5 到 N1 常用單字，<br>演算法自動排好你的複習時間。</p>
+            <div class="srs rv" style="--d:.55s">
+                <div><p class="a">不會</p><p class="b">明天</p></div>
+                <div><p class="a">有點記得</p><p class="b">3 天後</p></div>
+                <div><p class="a">記得</p><p class="b">6 天後</p></div>
+                <div><p class="a">很熟</p><p class="b">14 天後</p></div>
+            </div>
+        </div>
+        <div class="phone feat-phone rv" style="--d:.4s"><img src="nihongo-manabi-pitch-assets/03_dark_vocab.jpg" alt="單字卡畫面"></div>
+    </section>
+
+    <!-- ========== CAMERA + PRONUNCIATION ========== -->
+    <section class="slide" aria-label="拍照翻譯與發音評分">
+        <div class="run"><b>Nihongo Manabi</b><span>旅遊與口說</span></div>
+        <div style="position:absolute;left:var(--pad);top:230px">
+            <p class="label rv" style="--d:.1s">旅遊與口說</p>
+            <h2 class="rv" style="--d:.2s">看得懂，<em>也念得對</em>。</h2>
+        </div>
+        <div class="two">
+            <div class="col rv" style="--d:.4s">
+                <h3>拍照翻譯</h3>
+                <p class="body">對著招牌、菜單、車站指示拍一張。</p>
+                <div class="flow"><span>讀出日文</span><span class="arr">→</span><span>翻成中文</span><span class="arr">→</span><span>拆解關鍵單字</span></div>
+            </div>
+            <div class="col rv" style="--d:.55s">
+                <h3>發音評分</h3>
+                <p class="body">念出日文，iPhone 即時辨識並評分。<br>完全在裝置端執行，不上傳音檔。</p>
+                <div class="grades"><span>A</span><span>B</span><span>C</span><span>D</span><span>F</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== REELS ========== -->
+    <section class="slide night" aria-label="看 Reel 學日文">
+        <div class="run"><b>Nihongo Manabi</b><span>短影音</span></div>
+        <div class="reel-head">
+            <p class="label rv" style="--d:.1s">看 Reel 學日文</p>
+            <h2 class="rv" style="--d:.2s">像滑短影音一樣，<br><em>上下滑著學</em>。</h2>
+        </div>
+        <div class="big80 rv" style="--d:.35s">80<small>+</small></div>
+        <p class="big80-cap rv" style="--d:.45s">支教學短影音內嵌在 App，每天自動更新</p>
+        <div class="reel-cats">
+            <div class="rv" style="--d:.55s">動漫經典台詞</div>
+            <div class="rv" style="--d:.62s">旅遊踩雷句</div>
+            <div class="rv" style="--d:.69s">JLPT 文法</div>
+            <div class="rv" style="--d:.76s">五十音對比</div>
+        </div>
+    </section>
+
+    <!-- ========== STREAK ========== -->
+    <section class="slide" aria-label="連續學習">
+        <div class="run"><b>Nihongo Manabi</b><span>連續學習</span></div>
+        <div class="feat">
+            <p class="label rv" style="--d:.1s">連續學習勳章</p>
+            <h2 class="rv" style="--d:.2s">每天一點，<br><em>看得見的進度</em>。</h2>
+            <div class="badges rv" style="--d:.45s"><span>3</span><span>7</span><span>14</span><span>30</span><span>60</span><span>100</span><span>200</span><span class="hot">365</span></div>
+            <p class="badges-cap rv" style="--d:.55s">連續 3 到 365 日各有專屬勳章，最佳紀錄永久保存。</p>
+        </div>
+        <div class="phone feat-phone rv" style="--d:.4s"><img src="nihongo-manabi-pitch-assets/05_dark_progress.jpg" alt="學習進度畫面"></div>
+    </section>
+
+    <!-- ========== PLAN ========== -->
+    <section class="slide" aria-label="方案">
+        <div class="run"><b>Nihongo Manabi</b><span>方案</span></div>
+        <div class="plan">
+            <div>
+                <p class="label rv" style="--d:.1s">方案</p>
+                <h2 class="rv" style="--d:.2s">核心功能免費，<br><em>進階用 Pro</em>。</h2>
+                <p class="body rv" style="--d:.35s">免費版包含核心學習功能。<br>訂閱自動續訂，可隨時取消。</p>
+            </div>
+            <div class="card pro rv" style="--d:.35s">
+                <div class="hanko">Pro</div>
+                <h3>Nihongo Pro</h3>
+                <p class="price">NT$99<small>/ 月</small></p>
+                <p class="alt">年費 NT$590，含 7 天免費試用</p>
+                <ul><li>無限 AI 對話</li><li>N1 / N2 進階模考</li><li>拍照翻譯無上限、無廣告</li></ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== CLOSING ========== -->
+    <section class="slide night" aria-label="結尾">
+        <div class="run"><b>Nihongo Manabi</b><span>開始學</span></div>
+        <div class="end-moon rv" style="--d:.2s"></div>
+        <div class="tate end-tate ink" style="--d:.6s">夜更かし</div>
+        <div class="end">
+            <p class="label rv" style="--d:.1s">開始學</p>
+            <h2 class="rv" style="--d:.25s">凌晨三點，<br><em>也有人陪你練</em>。</h2>
+        </div>
+        <div class="end-links rv" style="--d:.5s">
+            <div><span class="k">APP STORE</span>apps.apple.com/app/id6760352124</div>
+            <div><span class="k">介面語言</span>繁中 · English · 한국어</div>
+        </div>
+    </section>
+
+</main>
+</div>
+
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Stage scaling, keyboard / wheel / touch navigation, progress.
+   Exposes global `deck` with show(i) (used by render/export scripts).
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = document.querySelectorAll('.slide');
+        this.stage = document.getElementById('deckStage');
+        this.progress = document.getElementById('progress');
+        this.current = 0;
+        this.wheelLock = false;
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupWheelNav();
+        this.setupTouchNav();
+        this.show(0);
+    }
+    setupStageScale() {
+        const scale = () => {
+            const f = Math.min(innerWidth / 1920, innerHeight / 1080);
+            this.stage.style.transform = `translate(${(innerWidth - 1920 * f) / 2}px, ${(innerHeight - 1080 * f) / 2}px) scale(${f})`;
+        };
+        scale();
+        addEventListener('resize', scale);
+    }
+    setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+            if (e.target.isContentEditable) return;
+            if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); this.show(this.current + 1); }
+            if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); this.show(this.current - 1); }
+            if (e.key === 'Home') this.show(0);
+            if (e.key === 'End') this.show(this.slides.length - 1);
+        });
+    }
+    setupWheelNav() {
+        addEventListener('wheel', (e) => {
+            if (this.wheelLock || Math.abs(e.deltaY) < 30) return;
+            this.wheelLock = true;
+            this.show(this.current + (e.deltaY > 0 ? 1 : -1));
+            setTimeout(() => (this.wheelLock = false), 700);
+        }, { passive: true });
+    }
+    setupTouchNav() {
+        let x0 = null;
+        addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+        addEventListener('touchend', (e) => {
+            if (x0 === null) return;
+            const dx = e.changedTouches[0].clientX - x0;
+            if (Math.abs(dx) > 50) this.show(this.current + (dx < 0 ? 1 : -1));
+            x0 = null;
+        });
+    }
+    show(i) {
+        this.current = Math.max(0, Math.min(i, this.slides.length - 1));
+        this.slides.forEach((s, k) => {
+            s.classList.toggle('active', k === this.current);
+            s.classList.toggle('visible', k === this.current);
+        });
+        this.progress.style.transform = `scaleX(${(this.current + 1) / this.slides.length})`;
+    }
+}
+const deck = new SlidePresentation();
+
+</script>
+</body>
+</html>
