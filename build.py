@@ -3,7 +3,7 @@ APPS = [
  dict(id='dayword', name='DayWord', tag='One English word a day, fully offline.', store='App Store', url='https://apps.apple.com/app/id6763968236', c='181,107,73', kind='phone', deck='dayword/'),
  dict(id='nihongo-manabi', name='Nihongo Manabi', tag="A Japanese tutor that's awake at 3 a.m.", store='App Store', url='https://apps.apple.com/app/id6760352124', c='91,63,181', kind='phone', deck='nihongo-manabi/'),
  dict(id='splity', name='Splity', tag='Split bills with friends, no spreadsheet.', store='App Store', url='https://apps.apple.com/app/id6760477233', c='12,183,204', kind='phone'),
- dict(id='mahjong', name='麻將戰績', tag='Score every mahjong game. Know who really wins.', store='App Store', url='https://apps.apple.com/tw/app/id6760577332', c='227,81,11', kind='phone'),
+ dict(id='mahjong', name='麻將戰績', tag='Score every mahjong game. Know who really wins.', store='App Store', url='https://apps.apple.com/tw/app/id6760577332', c='227,81,11', kind='phone', deck='mahjong/'),
  dict(id='stocktrack', name='處置雷達', tag='Taiwan stock disposition alerts, within 30 minutes.', store='App Store', url='https://apps.apple.com/tw/app/id6802329246', c='224,74,95', kind='phone', deck='stocktrack/'),
  dict(id='ai-job-autofill', name='AI Job Autofill', tag='Greenhouse & Lever applications in one click.', store='Chrome', url='https://chromewebstore.google.com/detail/ai-job-autofill/pnmochkacndcpgacmhlhanahgofengaj', c='79,70,229', kind='wide'),
  dict(id='ai-tab-manager', name='AI Tab Manager', tag='Tabs grouped by topic, pages summarized.', store='Chrome', url='https://chromewebstore.google.com/detail/ai-tab-manager/diklcnalgjdinhloiacaooidbmfhojch', c='99,102,241', kind='wide'),
