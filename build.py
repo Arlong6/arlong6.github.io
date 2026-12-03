@@ -1,6 +1,6 @@
 # Generates preview/a.html (screenshots), b.html (floating icons), c.html (line illustrations)
 APPS = [
- dict(id='dayword', name='DayWord', tag='One English word a day, fully offline.', store='App Store', url='https://apps.apple.com/app/id6763968236', c='181,107,73', kind='phone', deck='dayword/'),
+ dict(id='dayword', name='DayWord', tag='One English word a day, fully offline.', store='App Store', url='https://apps.apple.com/app/id6763968236', c='181,107,73', kind='phone', deck='dayword/', videos='dayword/videos/'),
  dict(id='nihongo-manabi', name='Nihongo Manabi', tag="A Japanese tutor that's awake at 3 a.m.", store='App Store', url='https://apps.apple.com/app/id6760352124', c='91,63,181', kind='phone', deck='nihongo-manabi/'),
  dict(id='splity', name='Splity', tag='Split bills with friends, no spreadsheet.', store='App Store', url='https://apps.apple.com/app/id6760477233', c='12,183,204', kind='phone'),
  dict(id='mahjong', name='麻將戰績', tag='Score every mahjong game. Know who really wins.', store='App Store', url='https://apps.apple.com/tw/app/id6760577332', c='227,81,11', kind='phone', deck='mahjong/'),
@@ -67,7 +67,8 @@ def row(a, extra=''):
 # Optional secondary link (e.g. product deck) under the row; kept outside the
 # row's <a> because anchors cannot nest.
 def deck_link(a):
-    return f'<a class="deck" href="{a["deck"]}">產品簡報 →</a>' if a.get('deck') else ''
+    links = [(a.get('deck'), '產品簡報'), (a.get('videos'), '短影音')]
+    return ''.join(f'<a class="deck" href="{h}">{t} →</a>' for h, t in links if h)
 
 def page(v, css, hero, rows):
     return HEAD + hero + '    <ul class="apps">\n' + ''.join(rows) + '    </ul>\n' + FOOT
@@ -88,6 +89,7 @@ CSS_A = '''
 .apps a.deck{display:inline-block;margin:-4px 0 6px 72px;padding:2px 0;border-radius:0;font-size:13px;color:rgb(var(--c));text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color .2s var(--ease)}
 .apps a.deck:hover,.apps a.deck:focus-visible{background:none;text-decoration-color:currentColor}
 @media (min-width:640px){.apps a.deck{margin:-6px 0 8px 84px;padding:2px 0}}
+.apps a.deck+a.deck{margin-left:20px}
 .apps a .text small{display:block;font-size:13px;color:rgb(var(--c));margin-top:6px}
 @media (min-width:640px){.shot{width:72px;height:156px}.shot.wide{width:136px;height:85px}}
 '''
