@@ -230,10 +230,17 @@ h2 em { font-style: normal; color: var(--red); }
 .edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
 .edit-toggle.active { color: var(--red); border-color: var(--red); }
 [contenteditable="true"] { outline: 1px dashed rgba(192,57,43,.55); outline-offset: 4px; }
+
+/* Home link + store link (outside / inside the stage) */
+.home-link { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 1001; padding: 5px 12px; text-decoration: none; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 8px; font: 500 13px var(--font-body); transition: color .2s ease; }
+.home-link:hover, .home-link:focus-visible { color: var(--ink); }
+.store-link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+@media print { .home-link { display: none; } }
 </style>
 </head>
 <body>
 <div class="progress" id="progress"></div>
+<a class="home-link" href="../">← 回首頁</a>
 <div class="deck-viewport">
 <main class="deck-stage" id="deckStage">
 
@@ -357,7 +364,7 @@ h2 em { font-style: normal; color: var(--red); }
         <div class="end">
             <h2 class="rv" style="--d:.1s">下一局，<br><em>記下來</em>。</h2>
             <div class="links rv" style="--d:.4s">
-                <div><span class="k">下載</span>App Store · id6760577332</div>
+                <div><span class="k">下載</span><a class="store-link" href="https://apps.apple.com/tw/app/id6760577332" rel="noopener">App Store · id6760577332</a></div>
                 <div><span class="k">支援</span>iPhone · iOS 16 以上</div>
             </div>
         </div>

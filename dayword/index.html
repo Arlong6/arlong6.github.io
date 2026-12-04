@@ -226,10 +226,17 @@ h2 em { font-style: normal; color: var(--clay); }
 .edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
 .edit-toggle.active { color: var(--clay); border-color: var(--clay); }
 [contenteditable="true"] { outline: 1px dashed rgba(181,107,73,.55); outline-offset: 4px; }
+
+/* Home link + store link (outside / inside the stage) */
+.home-link { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 1001; padding: 5px 12px; text-decoration: none; color: var(--muted); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; font: 500 13px var(--font-body); transition: color .2s ease; }
+.home-link:hover, .home-link:focus-visible { color: var(--ink); }
+.store-link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+@media print { .home-link { display: none; } }
 </style>
 </head>
 <body>
 <div class="progress" id="progress"></div>
+<a class="home-link" href="../">← 回首頁</a>
 <div class="deck-viewport">
 <main class="deck-stage" id="deckStage">
 
@@ -364,7 +371,7 @@ h2 em { font-style: normal; color: var(--clay); }
         <div class="end">
             <h2 class="rv" style="--d:.1s">讓每日一字，<br><em>成為習慣</em>。</h2>
             <div class="links rv" style="--d:.4s">
-                <div><span class="k">下載</span>App Store · id6763968236</div>
+                <div><span class="k">下載</span><a class="store-link" href="https://apps.apple.com/app/id6763968236" rel="noopener">App Store · id6763968236</a></div>
                 <div><span class="k">支援</span>iOS · Widget 需 iOS 17+</div>
             </div>
         </div>

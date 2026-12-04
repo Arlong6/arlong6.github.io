@@ -253,10 +253,17 @@ h2 em { font-style: normal; color: var(--purple); }
 .edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
 .edit-toggle.active { color: var(--purple); border-color: var(--purple); }
 [contenteditable="true"] { outline: 1px dashed rgba(91, 63, 181, .5); outline-offset: 4px; }
+
+/* Home link + store link (outside / inside the stage) */
+.home-link { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 1001; padding: 5px 12px; text-decoration: none; color: var(--ink-soft); background: var(--paper); border: 1px solid var(--rule); font: 500 13px var(--sans); transition: color .2s ease; }
+.home-link:hover, .home-link:focus-visible { color: var(--ink); }
+.store-link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+@media print { .home-link { display: none; } }
 </style>
 </head>
 <body>
 <div class="progress" id="progress"></div>
+<a class="home-link" href="../">← 回首頁</a>
 <div class="deck-viewport">
 <main class="deck-stage" id="deckStage">
 
@@ -408,7 +415,7 @@ h2 em { font-style: normal; color: var(--purple); }
             <h2 class="rv" style="--d:.25s">凌晨三點，<br><em>也有人陪你練</em>。</h2>
         </div>
         <div class="end-links rv" style="--d:.5s">
-            <div><span class="k">APP STORE</span>apps.apple.com/app/id6760352124</div>
+            <div><span class="k">APP STORE</span><a class="store-link" href="https://apps.apple.com/app/id6760352124" rel="noopener">apps.apple.com/app/id6760352124</a></div>
             <div><span class="k">介面語言</span>繁中 · English · 한국어</div>
         </div>
     </section>
