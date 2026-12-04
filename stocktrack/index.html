@@ -246,10 +246,17 @@ h2 .g { color: var(--green); }
 .progress { position: fixed; left: 0; top: 0; width: 100%; height: 3px; background: var(--red); z-index: 1000; transform-origin: left; transform: scaleX(0); transition: transform .4s var(--ease); }
 .deck-controls { font: 400 13px var(--font-mono); color: var(--dim); letter-spacing: .1em; }
 
+
+/* Home link + store link (outside / inside the stage) */
+.home-link { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 1001; padding: 5px 12px; text-decoration: none; color: var(--dim); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; font: 500 13px var(--font-cjk); transition: color .2s ease; }
+.home-link:hover, .home-link:focus-visible { color: var(--txt); }
+.store-link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+@media print { .home-link { display: none; } }
 </style>
 </head>
 <body>
 <div class="progress" id="progress"></div>
+<a class="home-link" href="../">← 回首頁</a>
 
 <div class="deck-viewport">
 <main class="deck-stage" id="deckStage">
@@ -394,7 +401,7 @@ h2 .g { color: var(--green); }
         <div class="kicker rv" style="position:absolute;left:var(--pad);top:240px;--d:.1s">&gt; GET_STARTED</div>
         <h2 class="end-h rv" style="--d:.2s">下次公告，<br><span>你會先知道</span>。</h2>
         <div class="end-links rv" style="--d:.5s">
-            <div><span class="k">iOS APP</span>App Store · id6802329246</div>
+            <div><span class="k">iOS APP</span><a class="store-link" href="https://apps.apple.com/tw/app/id6802329246" rel="noopener">App Store · id6802329246</a></div>
             <div><span class="k">WEB</span>stocktrack-tw.vercel.app</div>
         </div>
     </section>
