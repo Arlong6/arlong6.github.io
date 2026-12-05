@@ -1,5 +1,6 @@
 # Generates preview/a.html (screenshots), b.html (floating icons), c.html (line illustrations)
 APPS = [
+ dict(id='travel-trail-maker', name='Travel_Trail_Maker', tag='Turn your trip into a vertical route video.', store='Web', url='https://travel-trail-maker.vercel.app/', c='217,107,43', kind='phone'),
  dict(id='dayword', name='DayWord', tag='One English word a day, fully offline.', store='App Store', url='https://apps.apple.com/app/id6763968236', c='181,107,73', kind='phone', deck='dayword/', videos='dayword/videos/'),
  dict(id='nihongo-manabi', name='Nihongo Manabi', tag="A Japanese tutor that's awake at 3 a.m.", store='App Store', url='https://apps.apple.com/app/id6760352124', c='91,63,181', kind='phone', deck='nihongo-manabi/'),
  dict(id='splity', name='Splity', tag='Split bills with friends, no spreadsheet.', store='App Store', url='https://apps.apple.com/app/id6760477233', c='12,183,204', kind='phone'),
@@ -11,6 +12,7 @@ APPS = [
 
 # Monoline spot illustrations (stroke = app colour). 48x48 viewBox.
 ART = {
+ 'travel-trail-maker': '<path d="M10 36c8 3 12-7 18-5s9 6 12 1" /><path d="M10 36Q16 12 38 14" stroke-dasharray="3 3"/><circle cx="10" cy="36" r="3"/><circle cx="38" cy="14" r="2.5"/>',
  'dayword': '<rect x="8" y="10" width="32" height="28" rx="4"/><path d="M15 30l4-12 3 8 3-8 4 12"/><path d="M14 34h20"/>',
  'nihongo-manabi': '<path d="M10 12h28v18H22l-7 7v-7h-5z"/><path d="M19 19h10M24 17v11M20 25c3 0 6-2 8-5"/>',
  'splity': '<path d="M14 6h20v36l-3-3-3 3-4-3-4 3-3-3-3 3z"/><path d="M19 14h10M19 20h10M19 26h6"/><path d="M12 30l24 8" stroke-dasharray="3 3"/>',
